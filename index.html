@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alegra Soul — Sistema de Gestión</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f8f7f4;
+    --gray-100: #f0eeeb;
+    --gray-200: #d8d5d0;
+    --gray-400: #9a9590;
+    --gray-600: #5a5550;
+    --accent: #1a1a1a;
+    --shadow: rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--white);
+    color: var(--black);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: 220px;
+    background: var(--black);
+    display: flex; flex-direction: column;
+    z-index: 100;
+    padding: 0;
+  }
+
+  .sidebar-logo {
+    padding: 32px 24px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .logo-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 600; font-style: italic;
+    color: var(--white); letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  .logo-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px; font-weight: 300; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--gray-400);
+    line-height: 1.4;
+  }
+
+  .sidebar nav { flex: 1; padding: 24px 0; }
+
+  .nav-section {
+    padding: 0 16px 8px;
+    font-size: 8px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gray-600); margin-top: 16px;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 24px;
+    font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--gray-400);
+    cursor: pointer; transition: all 0.2s;
+    border-left: 2px solid transparent;
+  }
+
+  .nav-item:hover { color: var(--white); background: rgba(255,255,255,0.04); }
+  .nav-item.active { color: var(--white); border-left-color: var(--white); background: rgba(255,255,255,0.06); }
+
+  .nav-item svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
+  .sidebar-footer {
+    padding: 20px 24px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--gray-600);
+  }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 220px;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 16px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .page-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px; font-weight: 400; letter-spacing: 0.5px;
+  }
+  .page-subtitle { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray-400); }
+
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    padding: 8px 20px; font-size: 9px; letter-spacing: 2px;
+    text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+    font-family: 'Montserrat', sans-serif; font-weight: 500; border: none;
+  }
+
+  .btn-primary { background: var(--black); color: var(--white); }
+  .btn-primary:hover { background: var(--gray-600); }
+  .btn-outline { background: transparent; color: var(--black); border: 1px solid var(--gray-200); }
+  .btn-outline:hover { border-color: var(--black); }
+
+  /* ── CONTENT ── */
+  .content { padding: 36px 40px; display: none; }
+  .content.active { display: block; }
+
+  /* ── STATS ── */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    margin-bottom: 36px;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    padding: 24px;
+    position: relative; overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: var(--black);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .stat-card:hover::before { transform: scaleX(1); }
+
+  .stat-label { font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gray-400); margin-bottom: 8px; }
+  .stat-value { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; letter-spacing: -1px; }
+  .stat-change { font-size: 9px; color: var(--gray-400); margin-top: 4px; letter-spacing: 1px; }
+
+  /* ── TABLE ── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; font-weight: 400;
+  }
+
+  .table-wrapper {
+    border: 1px solid var(--gray-200);
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  thead {
+    background: var(--black); color: var(--white);
+  }
+
+  thead th {
+    padding: 12px 16px;
+    text-align: left; font-weight: 500;
+    font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--gray-100);
+    transition: background 0.15s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--gray-100); }
+
+  tbody td { padding: 13px 16px; vertical-align: middle; }
+
+  .folio {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px; color: var(--gray-600); letter-spacing: 1px;
+  }
+
+  .project-name { font-weight: 500; font-size: 12px; }
+
+  /* STATUS BADGE */
+  .status-select {
+    appearance: none; border: 1px solid var(--gray-200);
+    background: var(--white); padding: 5px 28px 5px 10px;
+    font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+    font-family: 'Montserrat', sans-serif; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239a9590' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 8px center;
+    transition: border-color 0.2s;
+  }
+  .status-select:focus { outline: none; border-color: var(--black); }
+  .status-select.status-activo { border-color: var(--black); background-color: var(--black); color: var(--white); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23f8f7f4' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); }
+  .status-select.status-pausado { border-color: var(--gray-400); color: var(--gray-600); }
+  .status-select.status-completado { border-color: var(--gray-200); color: var(--gray-400); }
+  .status-select.status-cancelado { border-color: var(--gray-200); color: var(--gray-400); text-decoration: line-through; }
+  /* Custom workflow statuses */
+  .status-select.status-pendiente   { border-color: var(--gray-400); color: var(--gray-600); background-color: var(--white); }
+  .status-select.status-abierto     { border-color: var(--black); background-color: var(--black); color: var(--white); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23f8f7f4' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); }
+  .status-select.status-en-revision { border-color: var(--gray-600); color: var(--gray-600); background-color: var(--gray-100); }
+  .status-select.status-proceso     { border-color: var(--black); color: var(--black); background-color: var(--gray-100); font-weight:600; }
+  .status-select.status-corte       { border-color: var(--gray-600); color: var(--gray-600); background-color: var(--gray-100); }
+  .status-select.status-sublimado   { border-color: var(--gray-600); color: var(--black); background-color: var(--gray-200); }
+  .status-select.status-listo-para-entregar { border-color: var(--black); background-color: var(--black); color: var(--white); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23f8f7f4' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); letter-spacing:0.5px; }
+  .status-select.status-entregado   { border-color: var(--gray-200); color: var(--gray-400); }
+  .status-select.status-cerrado     { border-color: var(--gray-200); color: var(--gray-400); text-decoration: line-through; }
+
+  .comment-field {
+    width: 100%; border: 1px solid transparent; background: transparent;
+    font-family: 'Montserrat', sans-serif; font-size: 11px; color: var(--black);
+    padding: 5px 8px; border-radius: 0; transition: border-color 0.2s;
+    resize: none; min-width: 200px;
+  }
+  .comment-field:focus { outline: none; border-color: var(--gray-200); background: var(--white); }
+
+  /* ── CRM CARDS ── */
+  .crm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 32px; }
+
+  .crm-card {
+    border: 1px solid var(--gray-200); padding: 24px;
+    position: relative; cursor: pointer; transition: all 0.2s;
+  }
+  .crm-card:hover { border-color: var(--black); transform: translateY(-2px); box-shadow: 0 8px 24px var(--shadow); }
+
+  .crm-avatar {
+    width: 40px; height: 40px; background: var(--black); color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 400;
+    margin-bottom: 14px;
+  }
+
+  .crm-name { font-weight: 500; font-size: 13px; margin-bottom: 2px; }
+  .crm-company { font-size: 10px; color: var(--gray-400); letter-spacing: 1px; margin-bottom: 12px; }
+
+  .crm-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .crm-tag {
+    font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 3px 8px; border: 1px solid var(--gray-200); color: var(--gray-600);
+  }
+  .crm-tag.hot { border-color: var(--black); color: var(--black); background: var(--black); color: var(--white); }
+
+  .crm-meta { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--gray-100); }
+  .crm-meta-row { display: flex; justify-content: space-between; font-size: 10px; color: var(--gray-400); margin-bottom: 3px; }
+  .crm-meta-row span:last-child { color: var(--black); font-weight: 500; }
+
+  /* ── PIPELINE ── */
+  .pipeline {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px;
+    background: var(--gray-200);
+    border: 1px solid var(--gray-200);
+    margin-bottom: 32px;
+  }
+
+  .pipeline-col { background: var(--white); }
+
+  .pipeline-header {
+    padding: 12px 16px;
+    background: var(--black); color: var(--white);
+    font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .pipeline-count {
+    background: rgba(255,255,255,0.2); border-radius: 0;
+    width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+
+  .pipeline-cards { padding: 12px; min-height: 200px; display: flex; flex-direction: column; gap: 8px; }
+
+  .pipeline-card {
+    border: 1px solid var(--gray-200); padding: 12px;
+    font-size: 11px; cursor: pointer; transition: all 0.15s;
+    background: var(--white);
+  }
+  .pipeline-card:hover { border-color: var(--black); }
+
+  .pipeline-card-name { font-weight: 500; margin-bottom: 3px; }
+  .pipeline-card-val { font-family: 'Cormorant Garamond', serif; font-size: 14px; color: var(--gray-600); }
+
+  /* ── VENTAS ── */
+  .ventas-summary {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px;
+  }
+
+  .chart-box {
+    border: 1px solid var(--gray-200); padding: 24px;
+  }
+
+  .chart-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 16px; margin-bottom: 20px;
+  }
+
+  .bar-chart { display: flex; align-items: flex-end; gap: 12px; height: 140px; }
+
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .bar {
+    width: 100%; background: var(--black);
+    transition: height 0.6s cubic-bezier(.4,0,.2,1);
+    min-height: 4px;
+  }
+  .bar-label { font-size: 8px; letter-spacing: 1px; text-transform: uppercase; color: var(--gray-400); }
+  .bar-value { font-family: 'Cormorant Garamond', serif; font-size: 12px; color: var(--gray-600); }
+
+  .donut-wrapper { display: flex; align-items: center; gap: 24px; }
+  .donut { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
+  .donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+
+  .donut-legend { flex: 1; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .legend-label { font-size: 10px; color: var(--gray-600); }
+  .legend-pct { font-size: 10px; font-weight: 600; margin-left: auto; }
+
+  /* ── PROSPECTOS ── */
+  .prospectos-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 24px; }
+
+  .prospecto-card {
+    border: 1px solid var(--gray-200); padding: 20px;
+    display: flex; gap: 16px; align-items: flex-start;
+    transition: all 0.2s; cursor: pointer;
+  }
+  .prospecto-card:hover { border-color: var(--black); }
+
+  .p-avatar {
+    width: 44px; height: 44px; background: var(--gray-100); border: 1px solid var(--gray-200);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--gray-600);
+  }
+
+  .p-info { flex: 1; }
+  .p-name { font-weight: 500; font-size: 13px; margin-bottom: 2px; }
+  .p-source { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gray-400); margin-bottom: 8px; }
+  .p-interest { font-size: 11px; color: var(--gray-600); }
+
+  .p-score {
+    font-family: 'Cormorant Garamond', serif; font-size: 22px;
+    color: var(--black); font-weight: 300;
+    align-self: flex-start;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(10,10,10,0.6);
+    z-index: 200; display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--white); width: 560px; max-width: 95vw;
+    max-height: 90vh; overflow-y: auto;
+    padding: 40px;
+    animation: modalIn 0.25s ease;
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 22px; margin-bottom: 24px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--gray-200);
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray-600); display: block; margin-bottom: 6px; }
+  .form-input {
+    width: 100%; border: 1px solid var(--gray-200); padding: 10px 12px;
+    font-family: 'Montserrat', sans-serif; font-size: 12px; background: var(--white);
+    color: var(--black); transition: border-color 0.2s;
+  }
+  .form-input:focus { outline: none; border-color: var(--black); }
+  .form-input select, select.form-input {
+    appearance: none; cursor: pointer;
+  }
+
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--gray-200); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--gray-400); }
+  .empty-state .es-icon { font-family: 'Cormorant Garamond', serif; font-size: 48px; margin-bottom: 12px; color: var(--gray-200); }
+  .empty-state p { font-size: 11px; letter-spacing: 1px; }
+
+  /* ── MISC ── */
+  .divider { height: 1px; background: var(--gray-200); margin: 32px 0; }
+  .text-muted { color: var(--gray-400); }
+  .actions-col { display: flex; gap: 6px; }
+  .icon-btn { width: 28px; height: 28px; border: 1px solid var(--gray-200); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .icon-btn:hover { background: var(--black); border-color: var(--black); color: var(--white); }
+  .icon-btn svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+
+  .search-bar {
+    display: flex; align-items: center; gap: 0;
+    border: 1px solid var(--gray-200); overflow: hidden;
+  }
+  .search-bar input {
+    border: none; padding: 8px 14px; font-family: 'Montserrat', sans-serif;
+    font-size: 11px; background: var(--white); color: var(--black); width: 220px;
+  }
+  .search-bar input:focus { outline: none; }
+  .search-bar button { background: var(--black); border: none; padding: 8px 12px; cursor: pointer; display: flex; }
+  .search-bar button svg { width: 12px; height: 12px; stroke: var(--white); fill: none; stroke-width: 2; }
+
+  .scroll-fade { animation: fadeUp 0.4s ease; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+
+  /* ── NOTIFICATION ── */
+  .notification {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--black); color: var(--white);
+    padding: 12px 20px; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+    z-index: 999; animation: slideUp 0.3s ease;
+    display: none;
+  }
+  .notification.show { display: block; }
+  @keyframes slideUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  @media(max-width: 900px){
+    .sidebar { width: 60px; }
+    .sidebar-logo .logo-text, .nav-item span { display: none; }
+    .main { margin-left: 60px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .crm-grid { grid-template-columns: 1fr 1fr; }
+    .pipeline { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div>
+      <div class="logo-mark">ag</div>
+      <div class="logo-text">Alegra Soul</div>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      <span>Dashboard</span>
+    </div>
+
+    <div class="nav-section">Gestión</div>
+    <div class="nav-item" onclick="navigate('proyectos')">
+      <svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+      <span>Proyectos</span>
+    </div>
+    <div class="nav-item" onclick="navigate('crm')">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/><path d="M16 3.13a4 4 0 010 7.75"/><path d="M21 21v-2a4 4 0 00-3-3.85"/></svg>
+      <span>CRM</span>
+    </div>
+    <div class="nav-item" onclick="navigate('prospectos')">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span>Prospectos</span>
+    </div>
+    <div class="nav-item" onclick="navigate('ventas')">
+      <svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+      <span>Ventas</span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">v1.0 · 2025</div>
+</aside>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-content">
+    <!-- Filled dynamically -->
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notification" id="notif"></div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ── DASHBOARD ── -->
+  <div class="content active" id="view-dashboard">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-subtitle">Visión general · Alegra Soul</div>
+      </div>
+      <div class="topbar-actions">
+        <span style="font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gray-400)" id="today-date"></span>
+      </div>
+    </div>
+    <div class="content active scroll-fade" style="display:block">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Proyectos Activos</div>
+          <div class="stat-value" id="dash-proyectos">0</div>
+          <div class="stat-change">Total en sistema</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Clientes CRM</div>
+          <div class="stat-value" id="dash-clientes">0</div>
+          <div class="stat-change">Contactos registrados</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Prospectos</div>
+          <div class="stat-value" id="dash-prospectos">0</div>
+          <div class="stat-change">En seguimiento</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ventas Mes</div>
+          <div class="stat-value" id="dash-ventas">$0</div>
+          <div class="stat-change">Ingresos acumulados</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Actividad Reciente</div>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr>
+            <th>Módulo</th><th>Descripción</th><th>Estado</th><th>Fecha</th>
+          </tr></thead>
+          <tbody id="dash-activity">
+            <tr><td colspan="4"><div class="empty-state"><div class="es-icon">∅</div><p>Sin actividad registrada aún</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROYECTOS ── -->
+  <div class="content" id="view-proyectos">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Proyectos</div>
+        <div class="page-subtitle">Gestión de proyectos</div>
+      </div>
+      <div class="topbar-actions">
+        <div class="search-bar">
+          <input type="text" placeholder="Buscar proyecto..." id="search-proyectos" oninput="renderProyectos()">
+          <button><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></button>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('proyecto')">+ Nuevo Proyecto</button>
+      </div>
+    </div>
+    <div class="content active scroll-fade" style="display:block">
+      <div class="table-wrapper">
+        <table>
+          <thead><tr>
+            <th>Folio ID</th>
+            <th>Nombre del Proyecto</th>
+            <th>Status</th>
+            <th>Comentarios</th>
+            <th>Acciones</th>
+          </tr></thead>
+          <tbody id="tabla-proyectos">
+            <tr><td colspan="5"><div class="empty-state"><div class="es-icon">◻</div><p>Agrega tu primer proyecto</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CRM ── -->
+  <div class="content" id="view-crm">
+    <div class="topbar">
+      <div>
+        <div class="page-title">CRM</div>
+        <div class="page-subtitle">Gestión de relaciones con clientes</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openModal('crm')">+ Nuevo Contacto</button>
+      </div>
+    </div>
+    <div class="content active scroll-fade" style="display:block">
+
+      <div class="section-header" style="margin-bottom:16px">
+        <div class="section-title">Pipeline de Clientes</div>
+      </div>
+
+      <div class="pipeline" id="crm-pipeline">
+        <div class="pipeline-col">
+          <div class="pipeline-header"><span>Nuevo</span><span class="pipeline-count" id="pc-nuevo">0</span></div>
+          <div class="pipeline-cards" id="pp-Nuevo"></div>
+        </div>
+        <div class="pipeline-col">
+          <div class="pipeline-header"><span>Contactado</span><span class="pipeline-count" id="pc-contactado">0</span></div>
+          <div class="pipeline-cards" id="pp-Contactado"></div>
+        </div>
+        <div class="pipeline-col">
+          <div class="pipeline-header"><span>Propuesta</span><span class="pipeline-count" id="pc-propuesta">0</span></div>
+          <div class="pipeline-cards" id="pp-Propuesta"></div>
+        </div>
+        <div class="pipeline-col">
+          <div class="pipeline-header"><span>Negociación</span><span class="pipeline-count" id="pc-negociacion">0</span></div>
+          <div class="pipeline-cards" id="pp-Negociacion"></div>
+        </div>
+        <div class="pipeline-col">
+          <div class="pipeline-header"><span>Cerrado</span><span class="pipeline-count" id="pc-cerrado">0</span></div>
+          <div class="pipeline-cards" id="pp-Cerrado"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section-header">
+        <div class="section-title">Directorio de Contactos</div>
+      </div>
+      <div class="crm-grid" id="crm-cards">
+        <div class="empty-state" style="grid-column:1/-1"><div class="es-icon">◷</div><p>Agrega tu primer contacto CRM</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PROSPECTOS ── -->
+  <div class="content" id="view-prospectos">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Prospectos</div>
+        <div class="page-subtitle">Leads y oportunidades</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openModal('prospecto')">+ Nuevo Prospecto</button>
+      </div>
+    </div>
+    <div class="content active scroll-fade" style="display:block">
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card"><div class="stat-label">Total Prospectos</div><div class="stat-value" id="p-total">0</div></div>
+        <div class="stat-card"><div class="stat-label">Calientes</div><div class="stat-value" id="p-hot">0</div></div>
+        <div class="stat-card"><div class="stat-label">Esta Semana</div><div class="stat-value" id="p-week">0</div></div>
+      </div>
+      <div class="prospectos-grid" id="prospectos-grid">
+        <div class="empty-state" style="grid-column:1/-1"><div class="es-icon">◈</div><p>Registra tu primer prospecto</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── VENTAS ── -->
+  <div class="content" id="view-ventas">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Ventas</div>
+        <div class="page-subtitle">Registro y análisis de ventas</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openModal('venta')">+ Nueva Venta</button>
+      </div>
+    </div>
+    <div class="content active scroll-fade" style="display:block">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Ventas</div><div class="stat-value" id="v-total">$0</div></div>
+        <div class="stat-card"><div class="stat-label">N° Transacciones</div><div class="stat-value" id="v-count">0</div></div>
+        <div class="stat-card"><div class="stat-label">Ticket Promedio</div><div class="stat-value" id="v-avg">$0</div></div>
+        <div class="stat-card"><div class="stat-label">Mejor Mes</div><div class="stat-value" id="v-best">—</div></div>
+      </div>
+
+      <div class="ventas-summary">
+        <div class="chart-box">
+          <div class="chart-title">Ventas por Mes</div>
+          <div class="bar-chart" id="bar-chart"></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-title">Ventas por Categoría</div>
+          <div class="donut-wrapper">
+            <div class="donut"><svg viewBox="0 0 36 36" id="donut-svg">
+              <circle cx="18" cy="18" r="15.91549430918954" fill="none" stroke="#f0eeeb" stroke-width="3"/>
+            </svg></div>
+            <div class="donut-legend" id="donut-legend"><p style="font-size:10px;color:var(--gray-400)">Sin datos aún</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header"><div class="section-title">Registro de Ventas</div></div>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr>
+            <th>Fecha</th><th>Cliente</th><th>Descripción</th><th>Categoría</th><th>Monto</th><th>Estado</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="tabla-ventas">
+            <tr><td colspan="7"><div class="empty-state"><div class="es-icon">◇</div><p>Registra tu primera venta</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ═══════════════════════════════════════════
+//  DATA STORE
+// ═══════════════════════════════════════════
+let data = {
+  proyectos: [],
+  crm: [],
+  prospectos: [],
+  ventas: []
+};
+
+let folioCounter = { proyecto: 1, crm: 1, prospecto: 1, venta: 1 };
+
+function save() { localStorage.setItem('alegrasoul', JSON.stringify({data, folioCounter})); }
+function load() {
+  const s = localStorage.getItem('alegrasoul');
+  if(s){ const p = JSON.parse(s); data = p.data; folioCounter = p.folioCounter; }
+}
+
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+function navigate(view) {
+  document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('view-'+view);
+  if(el) { el.classList.add('active'); el.style.display = 'block'; }
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+  // Update nav items
+  document.querySelectorAll('.nav-item').forEach(ni => {
+    if(ni.getAttribute('onclick') && ni.getAttribute('onclick').includes(view)) ni.classList.add('active');
+  });
+  // Render
+  if(view==='proyectos') renderProyectos();
+  if(view==='crm') renderCRM();
+  if(view==='prospectos') renderProspectos();
+  if(view==='ventas') renderVentas();
+  if(view==='dashboard') renderDashboard();
+}
+
+// ═══════════════════════════════════════════
+//  MODALS
+// ═══════════════════════════════════════════
+function openModal(type, id) {
+  const mc = document.getElementById('modal-content');
+  let html = '';
+
+  if(type === 'proyecto') {
+    const p = id !== undefined ? data.proyectos[id] : null;
+    html = `
+      <div class="modal-title">${p ? 'Editar Proyecto' : 'Nuevo Proyecto'}</div>
+      <div class="form-group">
+        <label class="form-label">Nombre del Proyecto *</label>
+        <input class="form-input" id="f-nombre" type="text" value="${p?p.nombre:''}" placeholder="Nombre del proyecto">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Folio ID</label>
+          <input class="form-input" id="f-folio" type="text" value="${p?p.folio:'AS-'+(String(folioCounter.proyecto).padStart(4,'0'))}" ${p?'':'readonly'}>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-input" id="f-status">
+            ${['Pendiente','Abierto','En Revision','Proceso','Corte','Sublimado','Listo para entregar','Entregado','Cerrado'].map(s=>`<option ${p&&p.status===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Comentarios</label>
+        <textarea class="form-input" id="f-comentarios" rows="3" placeholder="Notas adicionales...">${p?p.comentarios:''}</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cliente</label>
+        <input class="form-input" id="f-cliente" type="text" value="${p?p.cliente:''}" placeholder="Nombre del cliente">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveProyecto(${id !== undefined ? id : 'null'})">${p?'Guardar Cambios':'Crear Proyecto'}</button>
+      </div>`;
+  }
+
+  if(type === 'crm') {
+    const c = id !== undefined ? data.crm[id] : null;
+    html = `
+      <div class="modal-title">${c ? 'Editar Contacto' : 'Nuevo Contacto CRM'}</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombre *</label>
+          <input class="form-input" id="c-nombre" type="text" value="${c?c.nombre:''}" placeholder="Nombre completo">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Empresa</label>
+          <input class="form-input" id="c-empresa" type="text" value="${c?c.empresa:''}" placeholder="Empresa">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="c-email" type="email" value="${c?c.email:''}" placeholder="correo@ejemplo.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <input class="form-input" id="c-tel" type="text" value="${c?c.tel:''}" placeholder="+52 000 000 0000">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Etapa Pipeline</label>
+          <select class="form-input" id="c-etapa">
+            ${['Nuevo','Contactado','Propuesta','Negociacion','Cerrado'].map(s=>`<option ${c&&c.etapa===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Temperatura</label>
+          <select class="form-input" id="c-temp">
+            ${['Frío','Templado','Caliente'].map(s=>`<option ${c&&c.temp===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Valor Potencial ($)</label>
+        <input class="form-input" id="c-valor" type="number" value="${c?c.valor:''}" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notas</label>
+        <textarea class="form-input" id="c-notas" rows="2" placeholder="Observaciones del contacto...">${c?c.notas:''}</textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveCRM(${id !== undefined ? id : 'null'})">${c?'Guardar':'Agregar Contacto'}</button>
+      </div>`;
+  }
+
+  if(type === 'prospecto') {
+    const p = id !== undefined ? data.prospectos[id] : null;
+    html = `
+      <div class="modal-title">${p?'Editar Prospecto':'Nuevo Prospecto'}</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombre *</label>
+          <input class="form-input" id="pr-nombre" value="${p?p.nombre:''}" placeholder="Nombre">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Empresa / Proyecto</label>
+          <input class="form-input" id="pr-empresa" value="${p?p.empresa:''}" placeholder="Empresa">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Origen / Fuente</label>
+          <select class="form-input" id="pr-source">
+            ${['Instagram','Referido','Web','WhatsApp','Email','Feria','Otro'].map(s=>`<option ${p&&p.source===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Interés (1-10)</label>
+          <input class="form-input" id="pr-score" type="number" min="1" max="10" value="${p?p.score:5}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Producto / Servicio de Interés</label>
+        <input class="form-input" id="pr-interest" value="${p?p.interest:''}" placeholder="¿Qué le interesa?">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="pr-email" value="${p?p.email:''}" placeholder="correo@ejemplo.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <input class="form-input" id="pr-tel" value="${p?p.tel:''}" placeholder="+52">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notas</label>
+        <textarea class="form-input" id="pr-notas" rows="2" placeholder="Observaciones...">${p?p.notas:''}</textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveProspecto(${id!==undefined?id:'null'})">${p?'Guardar':'Agregar Prospecto'}</button>
+      </div>`;
+  }
+
+  if(type === 'venta') {
+    const v = id !== undefined ? data.ventas[id] : null;
+    html = `
+      <div class="modal-title">${v?'Editar Venta':'Nueva Venta'}</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Cliente *</label>
+          <input class="form-input" id="v-cliente" value="${v?v.cliente:''}" placeholder="Nombre del cliente">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha *</label>
+          <input class="form-input" id="v-fecha" type="date" value="${v?v.fecha:new Date().toISOString().slice(0,10)}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción</label>
+        <input class="form-input" id="v-desc" value="${v?v.desc:''}" placeholder="Servicio o producto vendido">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Categoría</label>
+          <select class="form-input" id="v-cat">
+            ${['Diseño','Branding','Fotografía','Video','Consultoría','Otro'].map(s=>`<option ${v&&v.cat===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <select class="form-input" id="v-estado">
+            ${['Pagado','Pendiente','Parcial','Cancelado'].map(s=>`<option ${v&&v.estado===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Monto ($) *</label>
+        <input class="form-input" id="v-monto" type="number" value="${v?v.monto:''}" placeholder="0.00">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveVenta(${id!==undefined?id:'null'})">${v?'Guardar':'Registrar Venta'}</button>
+      </div>`;
+  }
+
+  mc.innerHTML = html;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+// ═══════════════════════════════════════════
+//  SAVE FUNCTIONS
+// ═══════════════════════════════════════════
+function saveProyecto(idx) {
+  const nombre = document.getElementById('f-nombre').value.trim();
+  if(!nombre) return notify('El nombre es requerido');
+  const obj = {
+    nombre, folio: document.getElementById('f-folio').value,
+    status: document.getElementById('f-status').value,
+    comentarios: document.getElementById('f-comentarios').value,
+    cliente: document.getElementById('f-cliente').value,
+    fecha: new Date().toLocaleDateString('es-MX')
+  };
+  if(idx === null || idx === 'null') { data.proyectos.push(obj); folioCounter.proyecto++; }
+  else data.proyectos[idx] = obj;
+  save(); closeModal(); renderProyectos(); notify('Proyecto guardado');
+}
+
+function saveCRM(idx) {
+  const nombre = document.getElementById('c-nombre').value.trim();
+  if(!nombre) return notify('El nombre es requerido');
+  const obj = {
+    nombre, empresa: document.getElementById('c-empresa').value,
+    email: document.getElementById('c-email').value, tel: document.getElementById('c-tel').value,
+    etapa: document.getElementById('c-etapa').value, temp: document.getElementById('c-temp').value,
+    valor: document.getElementById('c-valor').value, notas: document.getElementById('c-notas').value,
+    fecha: new Date().toLocaleDateString('es-MX')
+  };
+  if(idx === null || idx === 'null') { data.crm.push(obj); folioCounter.crm++; }
+  else data.crm[idx] = obj;
+  save(); closeModal(); renderCRM(); notify('Contacto guardado');
+}
+
+function saveProspecto(idx) {
+  const nombre = document.getElementById('pr-nombre').value.trim();
+  if(!nombre) return notify('El nombre es requerido');
+  const obj = {
+    nombre, empresa: document.getElementById('pr-empresa').value,
+    source: document.getElementById('pr-source').value,
+    score: document.getElementById('pr-score').value,
+    interest: document.getElementById('pr-interest').value,
+    email: document.getElementById('pr-email').value,
+    tel: document.getElementById('pr-tel').value,
+    notas: document.getElementById('pr-notas').value,
+    fecha: new Date().toISOString().slice(0,10)
+  };
+  if(idx === null || idx === 'null') { data.prospectos.push(obj); folioCounter.prospecto++; }
+  else data.prospectos[idx] = obj;
+  save(); closeModal(); renderProspectos(); notify('Prospecto guardado');
+}
+
+function saveVenta(idx) {
+  const cliente = document.getElementById('v-cliente').value.trim();
+  const monto = document.getElementById('v-monto').value;
+  if(!cliente || !monto) return notify('Cliente y monto son requeridos');
+  const obj = {
+    cliente, fecha: document.getElementById('v-fecha').value,
+    desc: document.getElementById('v-desc').value,
+    cat: document.getElementById('v-cat').value,
+    estado: document.getElementById('v-estado').value,
+    monto: parseFloat(monto)
+  };
+  if(idx === null || idx === 'null') { data.ventas.push(obj); folioCounter.venta++; }
+  else data.ventas[idx] = obj;
+  save(); closeModal(); renderVentas(); notify('Venta registrada');
+}
+
+// ═══════════════════════════════════════════
+//  DELETE
+// ═══════════════════════════════════════════
+function deleteItem(type, idx) {
+  if(!confirm('¿Eliminar este registro?')) return;
+  data[type].splice(idx, 1);
+  save();
+  if(type==='proyectos') renderProyectos();
+  if(type==='crm') renderCRM();
+  if(type==='prospectos') renderProspectos();
+  if(type==='ventas') renderVentas();
+  notify('Registro eliminado');
+}
+
+// ═══════════════════════════════════════════
+//  RENDER PROYECTOS
+// ═══════════════════════════════════════════
+function renderProyectos() {
+  const q = (document.getElementById('search-proyectos')||{value:''}).value.toLowerCase();
+  const filtered = data.proyectos.filter(p => p.nombre.toLowerCase().includes(q) || p.folio.toLowerCase().includes(q));
+  const tbody = document.getElementById('tabla-proyectos');
+  if(!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><div class="es-icon">◻</div><p>Sin proyectos registrados</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map((p, i) => {
+    const ri = data.proyectos.indexOf(p);
+    return `<tr>
+      <td><span class="folio">${p.folio}</span></td>
+      <td><span class="project-name">${p.nombre}</span>${p.cliente?`<br><span style="font-size:10px;color:var(--gray-400)">${p.cliente}</span>`:''}</td>
+      <td>
+        <select class="status-select status-${p.status.toLowerCase().replace(/\s+/g,'-').replace(/[áéíóú]/g, c=>({á:'a',é:'e',í:'i',ó:'o',ú:'u'}[c]))}" onchange="changeStatus(${ri}, this.value, this)">
+          ${['Pendiente','Abierto','En Revision','Proceso','Corte','Sublimado','Listo para entregar','Entregado','Cerrado'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td><textarea class="comment-field" rows="1" onblur="saveComment(${ri}, this.value)" placeholder="Agregar comentario...">${p.comentarios||''}</textarea></td>
+      <td>
+        <div class="actions-col">
+          <button class="icon-btn" onclick="openModal('proyecto', ${ri})">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="icon-btn" onclick="deleteItem('proyectos', ${ri})">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function changeStatus(idx, val, sel) {
+  data.proyectos[idx].status = val;
+  const cls = val.toLowerCase().replace(/\s+/g,'-').replace(/[áéíóú]/g, c=>({á:'a',é:'e',í:'i',ó:'o',ú:'u'}[c]));
+  sel.className = 'status-select status-'+cls;
+  save();
+}
+
+function saveComment(idx, val) {
+  data.proyectos[idx].comentarios = val;
+  save();
+}
+
+// ═══════════════════════════════════════════
+//  RENDER CRM
+// ═══════════════════════════════════════════
+function renderCRM() {
+  const stages = ['Nuevo','Contactado','Propuesta','Negociacion','Cerrado'];
+  stages.forEach(s => {
+    const pp = document.getElementById('pp-'+s);
+    const count = document.getElementById('pc-'+s.toLowerCase());
+    const items = data.crm.filter(c => c.etapa === s);
+    count.textContent = items.length;
+    if(!items.length) { pp.innerHTML = ''; return; }
+    pp.innerHTML = items.map((c, i) => {
+      const ri = data.crm.indexOf(c);
+      return `<div class="pipeline-card" onclick="openModal('crm', ${ri})">
+        <div class="pipeline-card-name">${c.nombre}</div>
+        <div class="pipeline-card-val">${c.empresa||'—'}</div>
+        ${c.valor ? `<div style="font-size:10px;color:var(--gray-400);margin-top:4px;">$${Number(c.valor).toLocaleString()}</div>` : ''}
+      </div>`;
+    }).join('');
+  });
+
+  const grid = document.getElementById('crm-cards');
+  if(!data.crm.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="es-icon">◷</div><p>Agrega tu primer contacto CRM</p></div>';
+    return;
+  }
+  grid.innerHTML = data.crm.map((c, i) => `
+    <div class="crm-card">
+      <div class="crm-avatar">${c.nombre.charAt(0).toUpperCase()}</div>
+      <div class="crm-name">${c.nombre}</div>
+      <div class="crm-company">${c.empresa||'Sin empresa'}</div>
+      <div class="crm-tags">
+        <span class="crm-tag">${c.etapa}</span>
+        ${c.temp==='Caliente'?'<span class="crm-tag hot">Caliente 🔥</span>':''}
+      </div>
+      <div class="crm-meta">
+        ${c.email?`<div class="crm-meta-row"><span>Email</span><span>${c.email}</span></div>`:''}
+        ${c.tel?`<div class="crm-meta-row"><span>Tel</span><span>${c.tel}</span></div>`:''}
+        ${c.valor?`<div class="crm-meta-row"><span>Valor pot.</span><span>$${Number(c.valor).toLocaleString()}</span></div>`:''}
+      </div>
+      <div style="display:flex;gap:6px;margin-top:14px">
+        <button class="btn btn-outline" style="flex:1;padding:6px 0" onclick="openModal('crm', ${i})">Editar</button>
+        <button class="icon-btn" onclick="deleteItem('crm', ${i})">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+//  RENDER PROSPECTOS
+// ═══════════════════════════════════════════
+function renderProspectos() {
+  document.getElementById('p-total').textContent = data.prospectos.length;
+  document.getElementById('p-hot').textContent = data.prospectos.filter(p=>parseInt(p.score)>=8).length;
+  const week = new Date(); week.setDate(week.getDate()-7);
+  document.getElementById('p-week').textContent = data.prospectos.filter(p=>new Date(p.fecha)>=week).length;
+
+  const grid = document.getElementById('prospectos-grid');
+  if(!data.prospectos.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="es-icon">◈</div><p>Registra tu primer prospecto</p></div>';
+    return;
+  }
+  grid.innerHTML = data.prospectos.map((p, i) => `
+    <div class="prospecto-card" onclick="openModal('prospecto', ${i})">
+      <div class="p-avatar">${p.nombre.charAt(0)}</div>
+      <div class="p-info">
+        <div class="p-name">${p.nombre}${p.empresa?` · <span style="font-weight:300">${p.empresa}</span>`:''}</div>
+        <div class="p-source">Vía ${p.source}</div>
+        <div class="p-interest">${p.interest||'Sin interés especificado'}</div>
+        ${p.notas?`<div style="font-size:10px;color:var(--gray-400);margin-top:6px">${p.notas}</div>`:''}
+      </div>
+      <div>
+        <div class="p-score">${p.score}<span style="font-size:12px">/10</span></div>
+        <button class="icon-btn" style="margin-top:8px" onclick="event.stopPropagation();deleteItem('prospectos', ${i})">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+//  RENDER VENTAS
+// ═══════════════════════════════════════════
+function renderVentas() {
+  const total = data.ventas.reduce((s,v)=>s+(v.estado!=='Cancelado'?v.monto:0), 0);
+  const count = data.ventas.filter(v=>v.estado!=='Cancelado').length;
+  document.getElementById('v-total').textContent = '$'+total.toLocaleString('es-MX',{minimumFractionDigits:0});
+  document.getElementById('v-count').textContent = count;
+  document.getElementById('v-avg').textContent = count ? '$'+Math.round(total/count).toLocaleString('es-MX') : '$0';
+
+  // Best month
+  const byMonth = {};
+  data.ventas.forEach(v => {
+    const m = v.fecha ? v.fecha.slice(0,7) : 'N/A';
+    byMonth[m] = (byMonth[m]||0) + (v.estado!=='Cancelado'?v.monto:0);
+  });
+  const best = Object.entries(byMonth).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('v-best').textContent = best ? best[0] : '—';
+
+  // Bar chart
+  const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const monthly = Array(12).fill(0);
+  data.ventas.forEach(v => {
+    if(v.fecha && v.estado !== 'Cancelado') {
+      const m = parseInt(v.fecha.slice(5,7))-1;
+      monthly[m] += v.monto;
+    }
+  });
+  const maxM = Math.max(...monthly, 1);
+  const bar = document.getElementById('bar-chart');
+  bar.innerHTML = months.map((m,i)=>`
+    <div class="bar-col">
+      <div class="bar-value" style="font-size:9px">$${monthly[i]?Math.round(monthly[i]/1000)+'k':''}</div>
+      <div class="bar" style="height:${Math.max(4, (monthly[i]/maxM)*120)}px"></div>
+      <div class="bar-label">${m}</div>
+    </div>`).join('');
+
+  // Donut
+  const cats = {};
+  data.ventas.forEach(v=>{ if(v.estado!=='Cancelado') cats[v.cat]=(cats[v.cat]||0)+v.monto; });
+  const catArr = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const totalCat = catArr.reduce((s,c)=>s+c[1],0);
+  const grays = ['#0a0a0a','#3a3a3a','#6a6a6a','#9a9a9a','#c0c0c0','#e0e0e0'];
+  if(catArr.length) {
+    let offset = 0;
+    const circ = 100;
+    const r = 15.91549430918954;
+    const circles = catArr.map((c,i)=>{
+      const pct = (c[1]/totalCat)*100;
+      const dash = `${pct} ${100-pct}`;
+      const rot = `rotate(${(offset/100)*360-90}, 18, 18)`;
+      offset += pct;
+      return `<circle cx="18" cy="18" r="${r}" fill="none" stroke="${grays[i%grays.length]}" stroke-width="3" stroke-dasharray="${dash}" stroke-dashoffset="0" transform="${rot}"/>`;
+    });
+    document.getElementById('donut-svg').innerHTML = `
+      <circle cx="18" cy="18" r="${r}" fill="none" stroke="#f0eeeb" stroke-width="3"/>
+      ${circles.join('')}`;
+    document.getElementById('donut-legend').innerHTML = catArr.map((c,i)=>`
+      <div class="legend-item">
+        <div class="legend-dot" style="background:${grays[i%grays.length]}"></div>
+        <span class="legend-label">${c[0]}</span>
+        <span class="legend-pct">${Math.round(c[1]/totalCat*100)}%</span>
+      </div>`).join('');
+  }
+
+  // Table
+  const tbody = document.getElementById('tabla-ventas');
+  if(!data.ventas.length) {
+    tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><div class="es-icon">◇</div><p>Registra tu primera venta</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = data.ventas.map((v,i)=>`
+    <tr>
+      <td style="font-size:11px;color:var(--gray-600)">${v.fecha}</td>
+      <td class="project-name">${v.cliente}</td>
+      <td style="font-size:11px">${v.desc||'—'}</td>
+      <td><span style="font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border:1px solid var(--gray-200)">${v.cat}</span></td>
+      <td style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300">$${v.monto.toLocaleString('es-MX')}</td>
+      <td><select class="status-select" onchange="data.ventas[${i}].estado=this.value;save()">
+        ${['Pagado','Pendiente','Parcial','Cancelado'].map(s=>`<option ${v.estado===s?'selected':''}>${s}</option>`).join('')}
+      </select></td>
+      <td>
+        <div class="actions-col">
+          <button class="icon-btn" onclick="openModal('venta', ${i})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="icon-btn" onclick="deleteItem('ventas', ${i})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════
+//  RENDER DASHBOARD
+// ═══════════════════════════════════════════
+function renderDashboard() {
+  document.getElementById('dash-proyectos').textContent = data.proyectos.filter(p=>p.status!=='Cerrado'&&p.status!=='Entregado').length;
+  document.getElementById('dash-clientes').textContent = data.crm.length;
+  document.getElementById('dash-prospectos').textContent = data.prospectos.length;
+  const total = data.ventas.reduce((s,v)=>s+(v.estado!=='Cancelado'?v.monto:0),0);
+  document.getElementById('dash-ventas').textContent = '$'+total.toLocaleString('es-MX',{minimumFractionDigits:0});
+
+  const acts = [
+    ...data.proyectos.slice(-3).map(p=>({mod:'Proyecto',desc:p.nombre,est:p.status,fecha:p.fecha})),
+    ...data.crm.slice(-2).map(c=>({mod:'CRM',desc:c.nombre,est:c.etapa,fecha:c.fecha})),
+    ...data.ventas.slice(-2).map(v=>({mod:'Venta',desc:v.cliente,est:v.estado,fecha:v.fecha})),
+  ];
+  const tbody = document.getElementById('dash-activity');
+  if(!acts.length) {
+    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state"><div class="es-icon">∅</div><p>Sin actividad registrada aún</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = acts.reverse().map(a=>`
+    <tr>
+      <td><span style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--gray-200);padding:3px 8px">${a.mod}</span></td>
+      <td class="project-name">${a.desc}</td>
+      <td><span style="font-size:10px;color:var(--gray-600)">${a.est}</span></td>
+      <td style="font-size:10px;color:var(--gray-400)">${a.fecha||'—'}</td>
+    </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════
+//  NOTIFY
+// ═══════════════════════════════════════════
+let notifTimer;
+function notify(msg) {
+  const n = document.getElementById('notif');
+  n.textContent = msg; n.classList.add('show');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(()=>n.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', ()=>{
+  load();
+  renderDashboard();
+
+  // Date
+  const d = new Date();
+  document.getElementById('today-date').textContent = d.toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  // ESC to close modal
+  document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+});
+</script>
+</body>
+</html>
